@@ -167,10 +167,18 @@ if (file_exists('../scripts/metern.pid')) {
 	$PID = null;
 }
 
+$SERVICE  = file_exists('../scripts/metern.svc'); // metern.php --service
+$stopfile = '../data/metern.stop';
+
 if ($startstop == 'start' || $startstop == 'stop') {
 	$now = date($DATEFORMAT . ' H:i:s');
 	$errfile     = '../data/metern.err';
-	if ($startstop == 'start' && is_null($PID)) {
+	if ($startstop == 'start' && is_null($PID) && $SERVICE) { // it is waiting, or about to be restarted
+		if (file_exists($stopfile)) {
+			unlink($stopfile);
+		}
+		$PID = 0; // unknown yet, but not null for config_daemon.php
+	} elseif ($startstop == 'start' && is_null($PID)) {
 		if ($DEBUG) {
 			$command    = 'php ../scripts/metern.php' . ' >> ../data/metern.err 2>&1 & echo $!; ';
 			$PID        = exec($command);
@@ -192,6 +200,9 @@ if ($startstop == 'start' || $startstop == 'stop') {
 	if ($startstop == 'stop') {
 		if (!is_null($PID)) {
 			$stringData = "$now\tStopping meterN ($PID)\n\n";
+			if ($SERVICE) {
+				touch($stopfile); // before the kill, as it will be restarted
+			}
 			$command = exec("kill $PID > /dev/null 2>&1 &");
 			unlink('../scripts/metern.pid');
 			if ($DEBUG) {
@@ -225,6 +236,9 @@ if ($startstop != 'start' && $startstop != 'stop') {
 	if (is_null($PID)) {
 		echo "<input type='image' src='../images/off.png' value='' width=121 height=57>
 		<input type='hidden' name='startstop' value='start'>";
+		if ($SERVICE && !file_exists($stopfile)) {
+			echo "<br>Waiting for the service manager to start meterN. If you don't run it as a service anymore, delete scripts/metern.svc";
+		}
 	} else {
 		echo "<input type='image' src='../images/on.png' value='' title='mN run as pid $PID since $PIDd' width=121 height=57 onclick=\"if(!confirm('Stop meterN ?')){return false;}\">
 		<input type='hidden' name='startstop' value='stop'>";

@@ -8,9 +8,8 @@ StartLimitBurst=5
 [Service]
 Type=simple
 WorkingDirectory=/srv/http/metern/scripts/
-ExecStart=/usr/bin/php metern.php
-# force PIDFILE see 'man systemd.service'
-ExecStartPost=/bin/sh -c 'systemctl show -p MainPID --value metern.service > /srv/http/metern/scripts/metern.pid'
+# --service: follow the start/stop button of the admin, write scripts/metern.pid
+ExecStart=/usr/bin/php metern.php --service
 ExecStopPost=/usr/bin/rm -f /srv/http/metern/scripts/metern.pid
 User=http
 Group=http

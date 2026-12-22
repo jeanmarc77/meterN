@@ -68,6 +68,9 @@ echo '<br><div align=center>';
 if ($cnt > 0) {
 	if (file_exists("../scripts/metern.pid")) {
 		$pid     = (int) file_get_contents("../scripts/metern.pid");
+		if (file_exists("../scripts/metern.svc")) {
+			touch("../data/metern.stop"); // or the service would be restarted
+		}
 		$command = exec("kill -9 $pid > /dev/null 2>&1 &");
 		unlink("../scripts/metern.pid");
 		usleep(500000);

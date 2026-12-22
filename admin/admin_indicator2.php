@@ -67,6 +67,9 @@ for ($ind_num = 1; $ind_num <= $NUMINDx; $ind_num++) {
 		}
 		if (file_exists('../scripts/metern.pid')) {
 			$pid     = (int) file_get_contents('../scripts/metern.pid');
+			if (file_exists('../scripts/metern.svc')) {
+				touch('../data/metern.stop'); // or the service would be restarted
+			}
 			$command = exec("kill -9 $pid > /dev/null 2>&1 &");
 			unlink('../scripts/metern.pid');
 		}
