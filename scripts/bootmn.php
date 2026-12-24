@@ -23,6 +23,12 @@ if (file_exists('metern.pid')) {
 	unlink('metern.pid');
 }
 
+foreach (array('metern.svc', '../data/metern.stop') as $file) { // not run as a service
+	if (file_exists($file)) {
+		unlink($file);
+	}
+}
+
 if ($DEBUG) {
 	$command = 'php metern.php' . ' >> ../data/metern.err 2>&1 & echo $!; ';
 	$PID     = exec($command);

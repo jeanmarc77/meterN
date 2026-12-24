@@ -6,7 +6,28 @@
  */
 
 
+// Only one instance. The system releases the lock when the process ends,
+// 'e' keeps the com. apps from inheriting it
+$lock = fopen(__FILE__, 're');
+if (!flock($lock, LOCK_EX | LOCK_NB, $locked) && $locked) {
+	die("Abording. meterN is already running.\n");
+}
+// With --service, a supervisor (systemd, ..) restarts this process whenever it ends.
+// So the admin can't just kill it: it also creates data/metern.stop, and we wait here
+$SERVICE = isset($argv) && in_array('--service', $argv);
+if ($SERVICE) {
+	touch('metern.svc'); // let the admin know
+	while (file_exists('../data/metern.stop')) {
+		usleep(250000);
+		clearstatcache();
+	}
+	file_put_contents('metern.pid', getmypid());
+}
+
 include 'loadcfg.php';
+if ($SERVICE) {
+	logevents(date($DATEFORMAT . ' H:i:s') . "\tStarting meterN as a service (" . getmypid() . ")\n\n");
+}
 while (true) { // To infinity ... and beyond!
 	for ($metnum = 1; $metnum <= $NUMMETER; $metnum++) { // Meters/Sensors pooling
 		///// Main memory
